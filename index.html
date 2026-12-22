@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f5fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b101b" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="数据库原理期末复习刷题：判断题、单选题、填空题，手机端刷题、自动判题与错题收藏。">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="数据库刷题">
+  <title>数据库原理 · 期末复习刷题</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("db-review-theme");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (err) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-screen">
+      <div class="boot-logo">数</div>
+      <p>正在加载题库…</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="题目图片预览">
+    <button class="lightbox-close" type="button" data-action="close-lightbox" aria-label="关闭图片预览">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:sans-serif">
+      这个刷题站需要启用 JavaScript 才能使用。
+    </div>
+  </noscript>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
