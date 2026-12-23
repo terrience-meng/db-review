@@ -509,7 +509,7 @@ function renderHome() {
           <span class="hero-badge">期末复习</span>
         </div>
         <h1>数据库原理<br><span>期末复习刷题</span></h1>
-        <p class="hero-sub">判断题 · 单选题 · 填空题，共 ${stats.total} 题。已排除 SQL 编程题。</p>
+        <p class="hero-sub">判断题 · 单选题 · 填空题，共 ${stats.total} 题，期末复习客观题。</p>
         <div class="hero-tags">
           <span class="hero-tag">${icon("check")} 自动判题</span>
           <span class="hero-tag">${icon("bookOpen")} 错题与收藏</span>
@@ -554,7 +554,7 @@ function renderHome() {
 
       <p class="home-note">
         ${icon("info")}
-        <span>题目与答案来自 PTA 题目集；其中 30 道判断题的答案由补充题库整理并已标注。题目与答案仅供个人复习使用。<a href="#/settings">查看说明</a></span>
+        <span>题目来自 PTA《数据库原理-期末复习-客观题部分》，共 406 题。答案含 PTA 标准答案、补充答案与本站新解答，仅供个人复习使用。<a href="#/settings">查看说明</a></span>
       </p>
     </main>
     ${bottomNav("home")}
@@ -697,7 +697,7 @@ function renderList() {
         <div>
           <p class="kicker">题库</p>
           <h1>题目列表</h1>
-          <p class="heading-note">已排除 SQL 编程题，共 ${state.questions.length} 题</p>
+          <p class="heading-note">客观题（判断题 · 单选题 · 填空题），共 ${state.questions.length} 题</p>
         </div>
       </div>
 
@@ -837,10 +837,14 @@ function answerContent(q) {
 }
 
 function renderAnswerPanel(q, show) {
-  const sourceBadge =
-    q.answerSource === "supplement"
-      ? '<span class="badge badge-supplement">补充答案</span>'
-      : '<span class="badge badge-pta">PTA 标准答案</span>';
+  let sourceBadge;
+  if (q.answerSource === "supplement") {
+    sourceBadge = '<span class="badge badge-supplement">补充答案</span>';
+  } else if (q.answerSource === "solved") {
+    sourceBadge = '<span class="badge badge-solved">参考答案</span>';
+  } else {
+    sourceBadge = '<span class="badge badge-pta">PTA 标准答案</span>';
+  }
   return `
     <section class="answer-panel" id="answer-panel"${show ? "" : " hidden"}>
       <div class="answer-head">
@@ -1253,9 +1257,21 @@ function renderSettings() {
   state.currentQuestionId = null;
   setTitle("设置与说明");
   const counts = state.meta.counts;
-  const supplementCount = state.questions.filter((q) => q.answerSource === "supplement").length;
-  const ptaJudge = counts.tf - supplementCount;
-  const originalTotal = counts.tf + counts.mcq + counts.fill + 225;
+  const byType = (type) => {
+    const list = state.questions.filter((q) => q.type === type);
+    return {
+      total: list.length,
+      pta: list.filter((q) => q.answerSource === "pta").length,
+      supplement: list.filter((q) => q.answerSource === "supplement").length,
+      solved: list.filter((q) => q.answerSource === "solved").length,
+    };
+  };
+  const tf = byType("tf");
+  const mcq = byType("mcq");
+  const fill = byType("fill");
+  const solvedTotal = state.questions.filter((q) => q.answerSource === "solved").length;
+  const supplementTotal = state.questions.filter((q) => q.answerSource === "supplement").length;
+  const ptaTotal = state.questions.filter((q) => q.answerSource === "pta").length;
 
   appEl.innerHTML = `
     ${renderTopbar({ active: "settings" })}
@@ -1270,13 +1286,13 @@ function renderSettings() {
 
       <section class="card settings-card">
         <h2>内容来源</h2>
-        <p>题目来自 PTA 题目集《数据库原理》2026-2027 学年度第 1 学期期末复习。原始题目集共 ${originalTotal} 题，已排除 SQL 编程题 225 题，保留 ${state.questions.length} 题。</p>
+        <p>题目来自 PTA 题集《数据库原理-期末复习-客观题部分(72学时)》，共 ${state.questions.length} 题：判断题 ${counts.tf}、单选题 ${counts.mcq}、填空题 ${counts.fill}。</p>
         <ul class="source-list">
-          <li><span>判断题</span><strong>${counts.tf} 题</strong><small>PTA 标准答案 ${ptaJudge} 题 · 补充答案 ${supplementCount} 题</small></li>
-          <li><span>单选题</span><strong>${counts.mcq} 题</strong><small>全部为 PTA 标准答案</small></li>
-          <li><span>填空题</span><strong>${counts.fill} 题</strong><small>全部为 PTA 标准答案</small></li>
+          <li><span>判断题</span><strong>${tf.total} 题</strong><small>PTA 标准答案 ${tf.pta} · 补充答案 ${tf.supplement} · 本站新解答 ${tf.solved}</small></li>
+          <li><span>单选题</span><strong>${mcq.total} 题</strong><small>PTA 标准答案 ${mcq.pta} · 本站新解答 ${mcq.solved}</small></li>
+          <li><span>填空题</span><strong>${fill.total} 题</strong><small>PTA 标准答案 ${fill.pta} · 本站新解答 ${fill.solved}</small></li>
         </ul>
-        <p>判断题中有 ${supplementCount} 道题 PTA 没有公开参考答案，本站参考公开题库补充并在题目页标注为“补充答案”，仅供复习参考。</p>
+        <p>PTA 对这套题未公开答案；本站 ${ptaTotal} 题沿用 PTA 标准答案，${supplementTotal} 道判断题参考公开题库补充，${solvedTotal} 道新增题由本站解答（其中 4 道补全 E-R 图按公开题库整理）。答案仅供复习参考。</p>
         <div class="settings-actions">
           <a class="btn btn-ghost" href="${esc(state.meta.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看 PTA 原始题目集 ${icon("external")}</a>
         </div>

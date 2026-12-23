@@ -1308,6 +1308,11 @@ img {
   background: var(--success-soft);
 }
 
+.badge-solved {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
 .q-content {
   color: var(--text);
   font-size: 15.5px;
